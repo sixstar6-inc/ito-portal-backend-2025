@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="viewport" content="user-scalable=no, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, width=device-width, viewport-fit=cover">
+	<title>DB Inc. DB ITO 지식 포탈</title>
+
+	<link rel="stylesheet" href="../../resources/css/mobileIto.css">
+
+	<script src="../../resources/js/jquery-3.7.1.min.js"></script>
+	<script src="../../resources/js/ito.js"></script>
+</head>
+<body>
+<!-- WRAPPER -->
+<div id="wrapper" class="wrapper">
+
+	<!-- HEADER -->
+	<div class="floating-wrap">
+		<header class="header">
+			<em>ao</em>
+			<h1><img src="../../resources/images/logo/logo-ito.png" alt="DB Inc. DB ITO 지식포탈" class="img" /></h1>
+			<button type="button" class="side-menu"><span class="blind">메뉴</span></button>
+		</header>
+	</div>
+
+	<!-- ASIDE -->
+	<aside id="aside" class="aside">
+
+	</aside>
+
+	<!-- CONTENTS -->
+	<div id="wrap" class="wrap">
+		<div id="contents" class="contents">
+
+			<!-- ROADMAP -->
+			<a th:href="@{/mobile/roadmap(menuType=${menuType}, menuPath=roadmap)}" class="roadmap-banner" title="로드맵 바로가기">
+				<img src="../../resources/images/common/thumb-roadmap.png" alt="ITO프로세스의 문서 구성을 한눈에! 로드맵" class="img" />
+			</a>
+
+			<!-- MENU LIST -->
+			<div class="main-menu menu"  th:attrappend="class=${i.index+1}"   th:each="level0Dto, i: ${level0List}" >
+				<h2 class="menu-cate"  th:text=${level0Dto.menuName2}></h2>
+				<ul>
+					<li th:each="level1Dto, i: ${level1List}" th:if="${level0Dto.menuId== level1Dto.parentId}">
+						<a th:href="@{/mobile/detail(menuType=${menuType}, menuId=${level1Dto.menuId}, parentId=${level1Dto.parentId})}">
+							<i class="i-aside nav010" th:attrappend="class=${i.index+1}"></i>
+							[[${level1Dto.menuName2}]]
+						</a>
+
+
+					</li>
+				</ul>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- CHATBOT -->
+	<a href="/mobile/chat" class="chatbot">
+		<span class="blind">AI챗봇</span>
+	</a>
+</div>
+
+<script th:inline="javascript">
+	$(document).ready(function(){
+		const menuType = [[${menuType}]];
+		const menuPath = 'main';
+
+        const url = `/mobile/header?menuType=${encodeURIComponent(menuType)}&menuPath=${menuPath}`;
+		$('.aside').load('/mobile/sideMenu');
+        $('.floating-wrap').load(url);
+    });
+</script>
+</body>
+</html>

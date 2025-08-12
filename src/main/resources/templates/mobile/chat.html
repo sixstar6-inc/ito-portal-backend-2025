@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="user-scalable=no, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, width=device-width, viewport-fit=cover">
+    <title>DB Inc. DB ITO 지식 포탈</title>
+
+    <link rel="stylesheet" href="../../resources/css/mobileIto.css">
+
+    <script src="../../resources/js/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+<!-- WRAPPER -->
+<div id="wrapper" class="wrapper">
+
+    <!-- HEADER -->
+    <div class="floating-wrap">
+        <header class="header">
+            <!-- **메인 로고와 클래스 차이가 있습니다. 챗봇은 chat-logo가 붙습니다** -->
+            <h1 class="chat-logo"><img src="../../resources/images/logo/logo-ito-ai.png" alt="DB Inc. DB ITO 지식포탈 AI 챗봇" class="img" /></h1>
+            <button type="button" id="btnClose" class="pop-close"><span class="blind">메뉴</span></button>
+        </header>
+    </div>
+
+    <!-- CONTENTS -->
+    <!-- CONTENTS -->
+    <div id="wrap" class="wrap">
+        <div id="contents" class="contents chat-container">
+
+            <!-- CHATTING -->
+            <div class="chat-window" id="chatWindow">
+                <div class="chat-message ai">
+                    <div class="bubble">
+                        안녕하세요<br/>
+                        ITO 지식포탈 AI챗봇입니다.<br/>
+                        궁금한 내용을 단어 위주로<br/>
+                        입력해주세요!
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEARCH -->
+            <form class="chat-form" id="chatForm">
+                <button type="button" class="mike" id="btnVoice">음성검색</button>
+
+                <textarea class="questionbox" id="inputBox" placeholder="AI 챗봇에게 메세지 보내기" rows="1"></textarea>
+                <button type="submit" id="btnSend" class="search">전송</button>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script th:inline="javascript">
+    let recognition;
+    let isListening = false;
+
+    function replaceAll(str, find, replace) {
+      return str.replace(new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), replace);
+    }
+    function appendMessage(sender, text, link) {
+
+      //const lines = text.split('\n').map(line => $('<br/>').before(document.createTextNode(line)));
+      const msgDiv = $('<div>').addClass('chat-message').addClass(sender);
+      const bubble = $('<div>').addClass('bubble');
+
+      bubble.append($('<span>').html(text.replaceAll("*","").replaceAll("\n\n","<br><br>")));
+
+
+      if (link) {
+        bubble.append($('<a>').attr({
+          href: link,
+          target: "_blank",
+          rel: "noopener noreferrer"
+        }).text("[링크이동]"));
+      }
+
+      msgDiv.append(bubble);
+      $('#chatWindow').append(msgDiv);
+      $('#contents').scrollTop($('#chatWindow')[0].scrollHeight);
+    }
+
+    function startListening() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("이 브라우저는 음성 인식을 지원하지 않습니다.");
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = "ko-KR";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        $('#inputBox').val(transcript).trigger('input');
+      };
+
+      recognition.onerror = function(event) {
+        console.error("Speech recognition error:", event.error);
+      };
+
+      recognition.onend = function() {
+        isListening = false;
+      };
+
+      isListening = true;
+      recognition.start();
+    }
+
+    $(document).ready(function() {
+      $('#btnVoice').on('click', function() {
+        if (!isListening) {
+          startListening();
+        }
+      });
+
+      $('#btnClose').on('click', function() {
+        window.history.back();
+      });
+
+      $('#chatForm').on('submit', function(e) {
+        e.preventDefault();
+        const input = $('#inputBox').val().trim();
+        if (input === '') return;
+
+        $('#btnSend').prop('disabled', true).addClass('btn-disabled');
+        appendMessage('user', input, '');
+
+
+        const $loading = $('<div>').addClass('chat-message ai').append(
+          $('<div>').addClass('bubble ing').text(' ')
+        );
+        $('#chatWindow').append($loading);
+        $('#contents').scrollTop($('#chatWindow')[0].scrollHeight);
+
+        $.ajax({
+          url: 'http://localhost:8080/chat',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({ sender: 'user', prompt: input }),
+          success: function(res) {
+            $loading.remove();
+            $('#inputBox').val('');
+            appendMessage('ai', res.answer, res.sources);
+            $('#btnSend').prop('disabled', false).removeClass('btn-disabled');
+          },
+          error: function(err) {
+            console.error('Error calling chat API:', err);
+            $loading.remove();
+            appendMessage('ai', '에러가 발생했습니다.');
+            $('#btnSend').prop('disabled', false).removeClass('btn-disabled');
+          }
+        });
+      });
+
+      // 자동 높이 조절
+      $('#inputBox').on('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight * 0.1) + 'rem';
+      });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[ DB Inc ] DB ITO 지식 포탈</title>
+
+    <link rel="stylesheet" href="/resources/css/ito.css">
+    
+    <script src="../../resources/js/jquery-3.7.1.min.js"></script>
+    <script src="../../resources/js/jquery.selectric.min.js"></script>
+</head>
+<body>
+    <div id="wrapper" class="wrapper">
+        <span id="skipNav" class="skip-nav">
+            <a href="#contents">본문 바로가기</a>
+            <a href="#gnb">대메뉴 바로가기</a>
+            <a href="#aside">부가메뉴 바로가기</a>
+        </span>
+        <header>
+            <h1><img src="/resources/images/logo/logo-ito.png" alt="[DB Inc. DB FIS] DB ITO 지식포탈" /></h1>
+            <nav id="gnb" class="gnb">
+                <ul>
+                    <li class="on"><a href="/portal/IO/plan">프로젝트 계획</a></li>
+                    <li><a href="/portal/IO/manage">프로젝트 수행</a></li>
+                    <li><a href="/portal/IO/execute">운영</a></li>
+                    <li><a href="/portal/IO/maint">유지보수</a></li>
+                </ul>
+            </nav>
+        </header>
+        <div id="wrap" class="wrap">
+        	<input type="hidden" name="menuId" id="menuId" th:value="${menuId}">
+            <!-- 프로젝트 계획 -->
+            <aside id="aside" class="aside">
+                <h2>프로젝트 계획<br>[착수 PMO]</h2>
+                <nav>
+                <!-- 해당 대메뉴 > 중메뉴 리스트 출력 -->
+                    <ul>
+                        <li class="nav" th:attrappend="class=${level1Dto.menuId}" th:each="level1Dto, i: ${level1List}">
+	                        <a th:href=@{/portal/IO/plan?menuId={menuId}(menuId=${level1Dto.menuId})}>
+	                        <i class="i-aside nav010" th:attrappend="class=${i.index+1}"></i>[[${level1Dto.menuName2}]]
+	                        </a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+            
+			<!-- contents -->
+			<div id="contents" class="contents">
+				<!-- 해당 중메뉴 이름 출력 -->
+                <h3 class="content-title" th:each="adminDto, i: ${menuList[0]}">
+                	<i class="i-25 green-r-arrow"></i>[[${adminDto.menuName2}]]
+                </h3>
+                <table class="table spacing"><!-- 애러시 .data-error 추가 -->
+                    <caption>데이터 테이블 입니다.</caption>
+                    <colgroup>
+                        <col style="width: 115px;">
+                        <col style="width: 18%;">
+                        <col style="width: 18%;">
+                        <col style="width: 28%;">
+                        <col style="width: 28%;">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th scope="col">세부내용</th>
+                            <th scope="col">지침서</th>
+                            <th scope="col">절차서</th>
+                            <th scope="col">산출물</th>
+                            <th scope="col">비고</th>
+                        </tr>
+                    </thead>
+                    <tr th:each="adminDto, i: ${menuList}">
+							<!-- 세부내용(소메뉴) 출력  -->
+							<!-- '|' 문자로 엔터 구분한 것을 <br/> 태그로 대체하여 비고 출력  -->
+							<th th:utext="${#strings.replace(adminDto.menuName3,'|','&lt;br/&gt;')}"></th>
+							<!-- 해당 중메뉴 중 지침서 출력(docType이 1)  -->
+							<td>
+								<th:block th:each="documentDto, i: ${documentList}">
+	                                <th:block th:if="${adminDto.contentId == documentDto.contentId and documentDto.docType == '1'}">
+	                                    <a
+	                                            th:href="${documentDto.downLink}"
+	                                            th:data-thumbnail="${documentDto.thumbnailUrl}"
+	                                            th:text="${documentDto.docName}"
+	                                            class="downLink">
+	                                    </a>
+	                                    <img th:if="${#strings.contains(documentDto.thumbnailUrl, 'google')}"
+	                                         th:src="${documentDto.thumbnailUrl}" alt="Thumbnail" class="thumbnail">
+	                                </th:block>
+	                            </th:block>
+							</td>
+							<!-- 해당 중메뉴 중 절차서 출력(docType이 2)  -->
+							<td>
+								<th:block th:each="documentDto, i: ${documentList}">
+	                                <th:block th:if="${adminDto.contentId == documentDto.contentId and documentDto.docType == '2'}">
+	                                    <a
+	                                            th:href="${documentDto.downLink}"
+	                                            th:data-thumbnail="${documentDto.thumbnailUrl}"
+	                                            th:text="${documentDto.docName}"
+	                                            class="downLink">
+	                                    </a>
+	                                    <img th:if="${#strings.contains(documentDto.thumbnailUrl, 'google')}"
+	                                         th:src="${documentDto.thumbnailUrl}" alt="Thumbnail" class="thumbnail">
+	                                </th:block>
+	                            </th:block>
+							</td>
+							<!-- 해당 중메뉴 중 산출물 출력(docType이 3)  -->
+							<td>
+								<th:block th:each="documentDto, i: ${documentList}">
+	                                <th:block th:if="${adminDto.contentId == documentDto.contentId and documentDto.docType == '3'}">
+	                                <a
+	                                   th:href="${documentDto.downLink}"
+	                                   th:data-thumbnail="${documentDto.thumbnailUrl}"
+	                                   th:text="${documentDto.docName}"
+	                                   class="downLink">
+	                                </a>
+	                                <img th:if="${#strings.contains(documentDto.thumbnailUrl, 'google')}"
+	                                     th:src="${documentDto.thumbnailUrl}" alt="Thumbnail" class="thumbnail">
+	                                </th:block>
+	                            </th:block>
+							</td>
+							<td th:utext="${#strings.replace(adminDto.etc,'|','&lt;br/&gt;')}"></td>  
+						</tr>
+					</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script th:inline="javascript">
+    $(document).ready(function(){
+    	$('header').load('../../html/portal/IO/header.html'); // header html 로드
+	});
+    </script>
+</body>
+</html>

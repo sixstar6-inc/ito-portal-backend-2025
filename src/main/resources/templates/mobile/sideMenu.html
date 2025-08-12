@@ -1,0 +1,26 @@
+<div class="aside-header">
+    <div class="aoio">
+        <a href="#" class="btnAOIO" data-attr="AO">ao</a>
+        <a href="#" class="btnAOIO" data-attr="IO">io</a>
+    </div>
+    <button type="button" title="햄버거메뉴 닫기" class="aside-close"></button>
+</div>
+<nav class="aside-contents">
+    <div  th:each="level0Dto, i: ${level0List}" >
+        <div class="category" >
+            <h3  th:text=${level0Dto.menuName2}></h3>
+            <button type="button" th:attrappend="title=${level0Dto.menuName2}"></button>
+
+        </div>
+        <ul>
+            <li th:each="level1Dto, i: ${level1List}" th:if="${level0Dto.menuId== level1Dto.parentId}">
+                <a th:href="@{/mobile/detail(menuType=${menuType}, menuId=${level1Dto.menuId}, parentId=${level1Dto.parentId})}">
+                    [[${level1Dto.menuName2}]]
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="category" data-attr="roadmap">
+        <a  th:href="@{/mobile/roadmap(menuType=${menuType}, menuPath=roadmap)}" ><h3>로드맵</h3></a>
+    </div>
+</nav>

@@ -1,0 +1,197 @@
+-- TBL_AO_MENU TABLE
+
+CREATE TABLE TBL_AO_MENU(
+    MENU_ID INT PRIMARY KEY AUTO_INCREMENT,
+    NAME VARCHAR(150) NOT NULL COMMENT '메뉴명',
+    LEVEL INT NOT NULL DEFAULT 0  COMMENT '메뉴레벨',
+    PARENT_ID INT DEFAULT NULL,
+    USE_YN BIT NOT NULL  COMMENT '사용여부',
+    CREATE_DT DATE DEFAULT now(),
+    UPDATE_DT DATE DEFAULT now()
+)
+
+INSERT INTO TBL_AO_MENU (name, level, parent_id,use_yn) 
+VALUES ('통합/개별 유지보수','1','4','Y');
+
+-- TBL_AO_CONTENT TABLE
+
+CREATE TABLE TBL_AO_CONTENT(
+    CONTENT_ID INT PRIMARY KEY AUTO_INCREMENT,
+    NAME VARCHAR(150) NOT NULL COMMENT '세부내용명',
+    MENU_ID INT NOT NULL COMMENT '중메뉴ID',
+    ETC VARCHAR(150) COMMENT '비고',
+    CREATE_DT DATE DEFAULT now(),
+    UPDATE_DT DATE DEFAULT now()
+)
+
+INSERT INTO TBL_AO_CONTENT (name, menu_id, etc) 
+VALUES ('과제구체화','5','IT프로젝트 검토요청서 작성|제안요청서 작성|업무요건 선확정');
+
+-- TBL_AO_DOCUMENT TABLE
+
+CREATE TABLE TBL_AO_DOCUMENT(
+    DOC_ID INT PRIMARY KEY AUTO_INCREMENT,
+    CONTENT_ID INT NOT NULL COMMENT '컨텐트ID',
+    DOC_NAME VARCHAR(500) NOT NULL COMMENT '문서이름',
+    DOC_TYPE INT NOT NULL COMMENT '문서종류 : 1-지침서, 2-절차서, 3-산출물',
+    DOWN_LINK VARCHAR(500) NOT NULL COMMENT '다운로드 링크',
+    STATUS VARCHAR(10) NOT NULL COMMENT '상태 : A-사용중, B-삭제(사용중지)',
+    CREATE_DT DATE DEFAULT now(),
+    UPDATE_DT DATE DEFAULT now()
+)
+
+INSERT INTO TBL_AO_DOCUMENT (content_id, doc_name, doc_type, down_link, status) 
+VALUES ('4','현업요구사항정의서','3','https://wwwdev,idblife.com/support/protect/consumer_protect_view/download/36','A');
+
+-- 전체
+
+select A0.name as menuname1,
+A0.menu_id as menuid1, 
+A1.name as menuname2, 
+A1.menu_id as menuid2, 
+B.name as menuname3,
+B.content_id, 
+B.etc,
+C.doc_name, 
+C.doc_id,
+C.doc_type, 
+C.down_link,  
+C.status 
+from 
+(select *from TBL_AO_MENU where level='0')  A0, 
+(select *from TBL_AO_MENU where level='1')  A1, 
+TBL_AO_CONTENT B, 
+TBL_AO_DOCUMENT C
+where A0.menu_id = A1.parent_id
+and A1.menu_id = B.menu_id
+and B.content_id = C.content_id
+
+-- 메뉴 추출
+select D.name as menuname0, C.*
+from(select A.parent_id, A.menu_id, A.name as menuname1, B. name as menuname2, B.content_id, B.etc
+from TBL_AO_MENU A,
+TBL_AO_CONTENT B
+where A.menu_id = B.menu_id
+) C, TBL_AO_MENU D
+where D.menu_id=C.parent_id
+
+-- 라인 한 줄 추출
+select A0.name as menuname1, A0.menu_id as menuid1, A1.name as menuname2, A1.menu_id as menuid2, B.name as menuname3, B.content_id, B.etc, C.doc_name, C.doc_id, C.doc_type, C.down_link,C.status 
+from  (select *from TBL_AO_MENU where level='0')  A0, (select *from TBL_AO_MENU where level='1')  A1, TBL_AO_CONTENT B, TBL_AO_DOCUMENT C 
+where A0.menu_id = A1.parent_id 
+and A1.menu_id = B.menu_id 
+and B.content_id = C.content_id 
+and A0.menu_id='1' and B.menu_id='5'
+
+--------------------------------------------------------------
+
+-- TBL_IO_MENU TABLE
+
+CREATE TABLE TBL_IO_MENU(
+    MENU_ID INT PRIMARY KEY AUTO_INCREMENT,
+    NAME VARCHAR(150) NOT NULL COMMENT '메뉴명',
+    LEVEL INT NOT NULL DEFAULT 0  COMMENT '메뉴레벨',
+    PARENT_ID INT DEFAULT NULL,
+    USE_YN BIT NOT NULL  COMMENT '사용여부',
+    CREATE_DT DATE DEFAULT now(),
+    UPDATE_DT DATE DEFAULT now()
+)
+
+INSERT INTO TBL_IO_MENU (name, level, parent_id,use_yn) 
+VALUES ('통합/개별 유지보수','1','4','Y');
+
+-- TBL_IO_CONTENT TABLE
+
+CREATE TABLE TBL_IO_CONTENT(
+    CONTENT_ID INT PRIMARY KEY AUTO_INCREMENT,
+    NAME VARCHAR(150) NOT NULL COMMENT '세부내용명',
+    MENU_ID INT NOT NULL COMMENT '중메뉴ID',
+    ETC VARCHAR(150) COMMENT '비고',
+    CREATE_DT DATE DEFAULT now(),
+    UPDATE_DT DATE DEFAULT now()
+)
+
+INSERT INTO TBL_IO_CONTENT (name, menu_id, etc) 
+VALUES ('과제구체화','5','IT프로젝트 검토요청서 작성|제안요청서 작성|업무요건 선확정');
+
+-- TBL_IO_DOCUMENT TABLE
+
+CREATE TABLE TBL_IO_DOCUMENT(
+    DOC_ID INT PRIMARY KEY AUTO_INCREMENT,
+    CONTENT_ID INT NOT NULL COMMENT '컨텐트ID',
+    DOC_NAME VARCHAR(500) NOT NULL COMMENT '문서이름',
+    DOC_TYPE INT NOT NULL COMMENT '문서종류 : 1-지침서, 2-절차서, 3-산출물',
+    DOWN_LINK VARCHAR(500) NOT NULL COMMENT '다운로드 링크',
+    STATUS VARCHAR(10) NOT NULL COMMENT '상태 : A-사용중, B-삭제(사용중지)',
+    CREATE_DT DATE DEFAULT now(),
+    UPDATE_DT DATE DEFAULT now()
+)
+
+INSERT INTO TBL_IO_DOCUMENT (content_id, doc_name, doc_type, down_link, status) 
+VALUES ('4','현업요구사항정의서','3','https://wwwdev,idblife.com/support/protect/consumer_protect_view/download/36','A');
+
+-- 전체
+
+select A0.name as menuname1,
+A0.menu_id as menuid1, 
+A1.name as menuname2, 
+A1.menu_id as menuid2, 
+B.name as menuname3,
+B.content_id, 
+B.etc,
+C.doc_name, 
+C.doc_id,
+C.doc_type, 
+C.down_link,  
+C.status 
+from 
+(select *from TBL_IO_MENU where level='0')  A0, 
+(select *from TBL_IO_MENU where level='1')  A1, 
+TBL_IO_CONTENT B, 
+TBL_IO_DOCUMENT C
+where A0.menu_id = A1.parent_id
+and A1.menu_id = B.menu_id
+and B.content_id = C.content_id
+
+-- 메뉴 추출
+select D.name as menuname0, C.*
+from(select A.parent_id, A.menu_id, A.name as menuname1, B. name as menuname2, B.content_id, B.etc
+from TBL_IO_MENU A,
+TBL_IO_CONTENT B
+where A.menu_id = B.menu_id
+) C, TBL_IO_MENU D
+where D.menu_id=C.parent_id
+
+-- 라인 한 줄 추출
+select A0.name as menuname1, A0.menu_id as menuid1, A1.name as menuname2, A1.menu_id as menuid2, B.name as menuname3, B.content_id, B.etc, C.doc_name, C.doc_id, C.doc_type, C.down_link,C.status 
+from  (select *from TBL_IO_MENU where level='0')  A0, (select *from TBL_IO_MENU where level='1')  A1, TBL_IO_CONTENT B, TBL_IO_DOCUMENT C 
+where A0.menu_id = A1.parent_id 
+and A1.menu_id = B.menu_id 
+and B.content_id = C.content_id 
+and A0.menu_id='1' and B.menu_id='5'
+
+---------------------------------------------------------
+
+-- TBL_AO_HISTORY TABLE
+CREATE TABLE TBL_AO_HISTORY(
+    SEQ INT PRIMARY KEY AUTO_INCREMENT,
+    MENU1 VARCHAR(150) NOT NULL COMMENT '대메뉴',
+    MENU2 VARCHAR(150) NOT NULL COMMENT '중메뉴',
+    MENU3 VARCHAR(150) NOT NULL COMMENT '소메뉴',
+    DOC_ID INT COMMENT '수정, 삭제된 문서 아이디',
+    GUBUN VARCHAR(20) NOT NULL COMMENT '등록, 수정, 삭제',
+    IP VARCHAR(20) COMMENT '관리자 IP',
+    HISTORY_DATE timestamp DEFAULT now()
+)
+
+-- TBL_IO_HISTORY TABLE
+CREATE TABLE TBL_IO_HISTORY(
+    SEQ INT PRIMARY KEY AUTO_INCREMENT,
+    MENU1 VARCHAR(150) NOT NULL COMMENT '대메뉴',
+    MENU2 VARCHAR(150) NOT NULL COMMENT '중메뉴',
+    MENU3 VARCHAR(150) NOT NULL COMMENT '소메뉴',
+    DOC_ID INT COMMENT '수정, 삭제된 문서 아이디',
+    GUBUN VARCHAR(20) NOT NULL COMMENT '등록, 수정, 삭제',
+    IP VARCHAR(20) COMMENT '관리자 IP',
+    HISTORY_DATE timestamp DEFAULT now()
+)

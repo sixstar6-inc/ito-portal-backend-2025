@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="user-scalable=no, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, width=device-width, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <title>[ DB Inc | DB FIS ] DB ITO 지식 포탈</title>
+
+    <link rel="stylesheet" href="../../resources/css/selectric.css">
+    <link rel="stylesheet" href="../../resources/css/ito.css">
+
+    <script src="../../resources/js/jquery-3.7.1.min.js"></script>
+    <script src="../../resources/js/jquery.selectric.min.js"></script>
+    <script src="../../resources/js/admin.js"></script>
+</head>
+<body>
+    <div id="wrapper" class="wrapper">
+        <span id="skipNav" class="skip-nav">
+            <a href="#contents">본문 바로가기</a>
+            <a href="#gnb">대메뉴 바로가기</a>
+            <a href="#aside">부가메뉴 바로가기</a>
+        </span>
+        <header></header>
+        <div id="wrap" class="wrap">
+        	<input type="hidden" name="menuId" id="menuId" th:value="${menuId}">
+            <!-- 프로젝트 계획 -->
+            <aside id="aside" class="aside">
+                <h2>유지보수</h2>
+                <nav>
+                <!-- 해당 대메뉴 > 중메뉴 리스트 출력 -->
+                    <ul>
+                        <li class="nav" th:attrappend="class=${level1Dto.menuId}" th:each="level1Dto, i: ${level1List}">
+	                        <a th:href=@{/admin/IO/maintView?menuId={menuId}(menuId=${level1Dto.menuId})}>
+	                        <i class="i-aside nav040" th:attrappend="class=${i.index+1}"></i>[[${level1Dto.menuName2}]]
+	                        </a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+            
+			<!-- contents -->
+			<div id="contents" class="contents">
+				<!-- 해당 중메뉴 이름 출력 -->
+                <h3 class="content-title" th:each="adminDto, i: ${menuList[0]}">
+                	<i class="i-25 green-r-arrow"></i>[[${adminDto.menuName2}]]
+                	<div class="btn-wrap">
+                        <button type="button" class="btn primary" onclick="openModal('dialog01','')">등록</button>
+                    </div>
+                </h3>
+                <table class="table spacing"><!-- 애러시 .data-error 추가 -->
+                    <caption>데이터 테이블 입니다.</caption>
+                    <colgroup>
+                        <col style="width: 115px;">
+                        <col style="width: 18%;">
+                        <col style="width: 18%;">
+                        <col style="width: 28%;">
+                        <col style="width: 28%;">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th scope="col">세부내용</th>
+                            <th scope="col">지침서</th>
+                            <th scope="col">절차서</th>
+                            <th scope="col">산출물</th>
+                            <th scope="col">비고</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+					<tr th:each="adminDto, i: ${menuList}">
+						<!-- 세부내용(소메뉴) 출력  -->
+						<!-- '|' 문자로 엔터 구분한 것을 <br/> 태그로 대체하여 비고 출력  -->
+						<th th:utext="${#strings.replace(adminDto.menuName3,'|','&lt;br/&gt;')}"></th>
+						<!-- 해당 중메뉴 중 지침서 출력(docType이 1)  -->
+						<td><a th:each="documentDto, i: ${documentList}"
+							   th:if="${adminDto.contentId==documentDto.contentId and documentDto.docType=='1'}"
+							   href="#"
+							   th:text="${documentDto.docName}" class="" th:onclick="openModal('dialog02',[[${documentDto}]])"></a></td>
+						<!-- 해당 중메뉴 중 절차서 출력(docType이 2)  -->
+						<td><a th:each="documentDto, i: ${documentList}"
+							   th:if="${adminDto.contentId==documentDto.contentId and documentDto.docType=='2'}"
+							   href="#"
+							   th:text="${documentDto.docName}" class="" th:onclick="openModal('dialog02',[[${documentDto}]])"></a></td>
+						<!-- 해당 중메뉴 중 산출물 출력(docType이 3)  -->
+						<td><a th:each="documentDto, i: ${documentList}"
+							   th:if="${adminDto.contentId==documentDto.contentId and documentDto.docType=='3'}"
+							   href="#"
+							   th:text="${documentDto.docName}" class="" th:onclick="openModal('dialog02',[[${documentDto}]])"></a></td>
+						<!-- '|' 문자로 엔터 구분한 것을 <br/> 태그로 대체하여 비고 출력  -->
+						<td th:utext="${#strings.replace(adminDto.etc,'|','&lt;br/&gt;')}"></td> 
+					</tr>
+				</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- 등록하기 팝업 -->
+    <dialog id="dialog01" class="dialog-md" aria-labelledby="dialogTitle" aria-describedby="dialogGuide">
+        <form name="registForm" id="registForm" action="/admin/IO/maintView/regist" method="post">
+        	<input type="hidden" name="regMenuName1" id="regMenuName1" th:value="${menuList[0].menuName1}">
+	        <input type="hidden" name="regMenuName2" id="regMenuName2" th:value="${menuList[0].menuName2}">
+	        <input type="hidden" name="regMenuName3" id="regMenuName3" value="">
+            <div class="header">
+                <button type="button" class="dialog-close" autofocus>닫기</button>
+                <h1 id="dialogTitle">등록하기</h1>
+            </div>
+            <div class="body">
+                <p id="dialogGuide" class="guide-text">
+                    <strong>[[${menuList[0].menuName1}]] > [[${menuList[0].menuName2}]]</strong>
+                    등록하실 내용을 입력해주세요.
+                    <span class="under">모두 필수값입니다.</span>
+                </p>
+                <fieldset>
+                    <legend>'문서등록'에 필요한 필수값 입력 영역입니다.</legend>
+                    <div class="field">
+                        <label for="contentId">* 세부 내용</label>
+                        <select name="contentId" id="contentId">
+                            <option value="">세부 내용을 선택해 주세요.</option>
+                            <option th:each="menuDto, i: ${menuList}" th:value="${menuDto.contentId}">[[${menuDto.menuName3}]]</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="docType">* 문서 구분</label>
+                        <select name="docType" id="docType">
+                            <option value="">문서 구분을 선택해 주세요.</option>
+                            <option value="1">지침서</option>
+                            <option value="2">절차서</option>
+                            <option value="3">산출물<option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="docName">* 문서 이름</label>
+                        <input name="docName" id="docName" type="text" placeholder="문서 이름을 입력해 주세요.">
+                    </div>
+                    <div class="field">
+                        <label for="downLink">* 문서 링크</label>
+                        <input name="downLink" id="downLink" type="text" placeholder="문서 링크를 입력해 주세요.">
+                    </div>
+                </fieldset>
+            </div>
+            <div class="footer">
+                <div class="btn-area">
+                    <button type="button" class="btn normal dialog-close">취소</button>
+                    <button type="button" class="btn primary" id="registBtn" onclick="confirmModifyData('regist')">확인</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+    <!-- //등록하기 팝업 -->
+
+    <!-- 수정&middot;삭제하기 팝업 -->
+    <dialog id="dialog02" class="dialog-md" aria-labelledby="dialogTitle" aria-describedby="dialogGuide">
+        <form name="modifyForm" id="modifyForm" action="/admin/IO/maintView/modify" method="post">
+        	<input type="hidden" name="modMenuName1" id="modMenuName1" th:value="${menuList[0].menuName1}">
+	        <input type="hidden" name="modMenuName2" id="modMenuName2" th:value="${menuList[0].menuName2}">
+	        <input type="hidden" name="modMenuName3" id="modMenuName3" th:value="${menuList[0].menuName3}">
+        	<input type="hidden" name="docId" id="docId" value="">
+        	<input type="hidden" name="modMenuId" id="modMenuId" th:value="${menuId}">
+            <div class="header">
+            	<div class="modalHeader01">
+                	<button type="button" class="dialog-close" autofocus>닫기</button>
+                	<h1 id="dialogTitle">수정&middot;삭제하기</h1>
+                </div>
+            </div>
+            <div class="body">
+                <p id="dialogGuide" class="guide-text">
+                    <strong>[[${menuList[0].menuName1}]] > [[${menuList[0].menuName2}]]</strong>
+                    수정&middot;삭제 하시겠습니까?
+                    <span class="under">모두 필수값입니다.</span>
+                </p>
+                <fieldset>
+                    <legend>'문서등록'에 필요한 필수값 입력 영역입니다.</legend>
+                    <div class="field">
+                        <label for="contentId2">* 세부 내용</label>
+                        <select name="contentId2" id="contentId2" disabled><!-- disabled -->
+                            <!-- option selected -->
+                            <option th:value="${menuList[0].contentId}" selected>[[${menuList[0].menuName3}]]</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="docType2">* 문서 구분</label>
+                        <select name="docType2" id="docType2" disabled><!-- disabled -->
+                            <!-- option selected -->
+                            <option value="1">지침서</option>
+                            <option value="2">절차서</option>
+                            <option value="3">산출물<option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="docName">* 문서 이름</label>
+                        <input name="docName2" id="docName2" type="text" placeholder="문서 이름을 입력해 주세요.">
+                    </div>
+                    <div class="field">
+                        <label for="downLink">* 문서 링크</label>
+                        <input name="downLink2" id="downLink2" type="text" placeholder="문서 링크를 입력해 주세요.">
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+        <form method="dialog">
+        	<div class="footer">
+                <div class="btn-area">
+                    <button type="button" class="btn weightly" id="deleteBtn" onclick="confirmModifyData('delete')">삭제</button>
+                    <button type="button" class="btn primary dialog-complete" id="modifyBtn" onclick="confirmModifyData('modify')">수정</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+    <!-- //수정&middot;삭제하기 팝업 -->
+    
+    <!-- 등록하기 완료팝업 -->
+    <dialog id="dialogGuide01" class="dialog-md" aria-labelledby="dialogTitle" aria-describedby="dialogGuide01">
+        <form action="" method="dialog">
+            <div class="header">
+                <button type="button" class="dialog-close" onclick="completeClose();" autofocus>닫기</button>
+                <h1 id="dialogTitle">등록하기</h1>
+            </div>
+            <div class="body">
+                <!-- 
+                    id="dialogGuide01"
+                    등록아이콘 : ico-info-confirm
+                    수정아이콘 : ico-info-modify
+                    삭제아이콘 : ico-info-delete
+                    에러아이콘 : ico-info-error
+                 -->
+                <p id="dialogGuide01" class="result-area">
+                    <img src="../../resources/images/common/ico-info-confirm.png" alt="등록아이콘">
+                    <strong>등록이 완료되었습니다.</strong>
+                </p>
+            </div>
+            <div class="footer">
+                <div class="btn-area">
+                    <button type="button" class="btn normal dialog-close" onclick="completeClose();">닫기</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+    <!-- //등록하기 완료팝업 -->
+    <!-- 수정하기 완료팝업 -->
+    <dialog id="dialogGuide02" class="dialog-md" aria-labelledby="dialogTitle" aria-describedby="dialogGuide02">
+        <form action="" method="dialog">
+            <div class="header">
+                <button type="button" class="dialog-close" onclick="completeClose();" autofocus>닫기</button>
+                <h1 id="dialogTitle">수정하기</h1>
+            </div>
+            <div class="body">
+                <!-- 
+                    id="dialogGuide02"
+		                    등록아이콘 : ico-info-confirm
+		                    수정아이콘 : ico-info-modify
+		                    삭제아이콘 : ico-info-delete
+		                    에러아이콘 : ico-info-error
+                 -->
+                <p id="dialogGuide02" class="result-area">
+                    <img src="../../resources/images/common/ico-info-modify.png" alt="수정아이콘">
+                    <strong>수정이 완료되었습니다.</strong>
+                </p>
+            </div>
+            <div class="footer">
+                <div class="btn-area">
+                    <button type="button" class="btn normal dialog-close" onclick="completeClose();">닫기</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+    <!-- //수정하기 완료팝업 -->
+     <!-- 삭제하기 완료팝업 -->
+    <dialog id="dialogGuide03" class="dialog-md" aria-labelledby="dialogTitle" aria-describedby="dialogGuide03">
+        <form action="" method="dialog">
+            <div class="header">
+                <button type="button" class="dialog-close" onclick="completeClose();" autofocus>닫기</button>
+                <h1 id="dialogTitle">삭제하기</h1>
+            </div>
+            <div class="body">
+                <!-- 
+                    id="dialogGuide03"
+                    등록아이콘 : ico-info-confirm
+                    수정아이콘 : ico-info-modify
+                    삭제아이콘 : ico-info-delete
+                    에러아이콘 : ico-info-error
+                 -->
+                <p id="dialogGuide03" class="result-area">
+                    <img src="../../resources/images/common/ico-info-delete.png" alt="삭제아이콘">
+                    <strong>삭제가 완료되었습니다.</strong>
+                </p>
+            </div>
+            <div class="footer">
+                <div class="btn-area">
+                    <button type="button" class="btn normal dialog-close" onclick="completeClose();">닫기</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+    <!-- //삭제하기 완료팝업 -->
+	<script th:inline="javascript">
+		$(document).ready(function(){
+			$('header').load('../../html/admin/IO/header.html'); // header html 로드
+		});
+        
+       function registData(){
+       	if(!confirm("등록하시겠습니까?")){
+       		return false;
+       	}else{
+       		$.ajax({
+    			url : '/admin/IO/maintView/regist',
+    			type : 'POST',
+    			data : $("#registForm").serialize(),
+    			contentsType: 'application/json; charset=utf-8',
+    			beforeSend: function(){
+    			},
+    			error : function(error){
+    				console.log("status : " + JSON.stringify(error)); 
+    			},
+    			success : function(){
+    				document.getElementById('dialog01').close(); // 등록 팝업 닫기
+    				document.getElementById('dialogGuide01').showModal(); // 등록 완료 팝업
+    			}
+    		});
+       	}
+       }
+       
+        function modifyData(){
+       
+        	if(!confirm("수정하시겠습니까?")){
+        		return false;
+        	}else{
+        		$.ajax({
+        			url : '/admin/IO/maintView/modify',
+        			type : 'POST',
+        			data : $("#modifyForm").serialize(),
+        			contentsType: 'application/json; charset=utf-8',
+        			beforeSend: function(){
+        			},
+        			error : function(error){
+        				console.log("status : " + JSON.stringify(error)); 
+        			},
+        			success : function(){
+        				document.getElementById('dialog02').close(); // 수정 팝업 닫기
+        				document.getElementById('dialogGuide02').showModal(); // 수정 완료 팝업
+        			}
+        		});
+        	}
+        }
+        
+        function deleteData(){
+        	if(!confirm("삭제하시겠습니까?")){
+        		return false;
+        	}else{
+        		$.ajax({
+        			url : '/admin/IO/maintView/delete',
+        			type : 'POST',
+        			data : $("#modifyForm").serialize(),
+        			contentsType: 'application/json; charset=utf-8',
+        			beforeSend: function(){
+        			},
+        			error : function(error){
+        				console.log("status : " + JSON.stringify(error)); 
+        			},
+        			success : function(){
+        				document.getElementById('dialog02').close(); // 삭제 팝업 닫기
+        				document.getElementById('dialogGuide03').showModal(); // 삭제 완료 팝업
+        			}
+        		});
+        	}
+        }
+        
+        function completeClose(){
+        	$(location).attr('href', '/admin/IO/maintView?menuId='+$("#modMenuId").val());
+        }
+        
+    </script>
+</body>
+</html>

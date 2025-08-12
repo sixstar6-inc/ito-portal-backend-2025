@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+	<h1><img src="/resources/images/logo/logo-ito.png" alt="[DB Inc. DB FIS] DB ITO 지식포탈" /></h1>
+        <nav id="gnb" class="gnb">
+            <ul>
+                <li><a href="/portal/IO/plan">프로젝트 계획</a></li>
+                <li><a href="/portal/IO/execute">프로젝트 수행</a></li>
+                <li><a href="/portal/IO/manage">운영</a></li>
+                <li><a href="/portal/IO/maint">유지보수</a></li>
+                <li><a href="/portal/IO/roadmap">로드맵</a></li>
+                <li>
+                    <select name="aoio" id="aoio" class="aoio">
+                        <option value="1">AO</option>
+                        <option value="2" selected>IO</option>
+                    </select>
+                </li>
+            </ul>
+        </nav>
+    <script th:inline="javascript">
+    $(document).ready(function(){
+    	/* 대에뉴 */
+    	const url = document.URL;
+    	const gnbList = document.querySelectorAll('.gnb a'); // 대메뉴 리스트
+    	gnbList.forEach((el) => {
+           const href = el.getAttribute('href');
+           if(url.includes(href)){
+        	   el.closest('li').classList.add('on'); // 선택한 대메뉴 li에 on 클래스 추가
+           }
+        })
+        
+        /* 중메뉴 */
+		let navClass = 'nav' + $('#menuId').val();
+		$('.'+navClass).addClass('on'); // 선택한 중메뉴에 on 클래스 추가
+		
+		/* AO/IO select box */
+		$('#aoio').on('change',function(){
+			const selectValue = $(this).val();
+			const aoHref = url.split(/[\AO\?]/)[2];
+			const ioHref = url.split(/[\IO\?]/)[2];
+			
+			if(selectValue =='1'){ // AO 선택 시
+				window.location.href='/portal/AO'+ioHref;
+			}else{ // IO 선택 시
+				window.location.href='/portal/IO'+aoHref;
+			}
+		});
+	});
+    </script>
+</body>
+</html>

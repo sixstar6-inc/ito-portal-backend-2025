@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="user-scalable=no, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, width=device-width, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <title>[ DB Inc | DB FIS ] DB ITO 지식 포탈</title>
+
+    <link rel="stylesheet" href="../../resources/css/selectric.css">
+    <link rel="stylesheet" href="../../resources/css/ito.css">
+
+    <script src="../../resources/js/jquery-3.7.1.min.js"></script>
+    <script src="../../resources/js/jquery.selectric.min.js"></script>
+</head>
+<body>
+    <div id="wrapper" class="wrapper">
+        <span id="skipNav" class="skip-nav">
+            <a href="#contents">본문 바로가기</a>
+            <a href="#gnb">대메뉴 바로가기</a>
+            <a href="#aside">부가메뉴 바로가기</a>
+        </span>
+        <header>
+            <h1><img src="../../resources/images/logo/logo-ito.png" alt="[DB Inc. DB FIS] DB ITO 지식포탈" /></h1>
+            <nav id="gnb" class="gnb">
+                <ul>
+                </ul>
+            </nav>
+        </header>
+        <div id="wrap" class="wrap">
+            <!-- 프로젝트 계획 -->
+            <aside id="aside" class="aside">
+                <h2></h2>
+                <nav>
+                    <ul>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- contents -->
+            <div id="contents" class="contents">
+                <h3 class="content-title">
+                    <i class="i-25 green-r-arrow"></i>오류페이지
+                </h3>
+                <div class="table-error">
+                    <img src="../../resources/images/common/ico-info-error.png" alt="오류아이콘">
+                    <p>
+			                        죄송합니다.<br/>
+			                        찾고 있는 페이지가 존재하지 않습니다.
+                    </p>
+                    <br>
+               	    <button type="button" class="btn primary" onclick="goMain();">메인화면</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function goMain(){
+        	const url = document.URL;
+        	if(url.includes('admin')){
+        		window.location.href='/admin/AO/planView';
+        	}else{
+        		window.location.href='/portal/AO/plan';
+        	}
+        }
+    </script>
+</body>
+</html>

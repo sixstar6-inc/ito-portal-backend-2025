@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="viewport" content="user-scalable=no, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, width=device-width, viewport-fit=cover">
+	<title>DB Inc. DB ITO 지식 포탈</title>
+
+	<link rel="stylesheet" href="../../resources/css/mobileIto.css">
+	<script src="../../resources/js/jquery-3.7.1.min.js"></script>
+	<script src="../../resources/js/ito.js"></script>
+</head>
+<body>
+<!-- WRAPPER -->
+<div id="wrapper" class="wrapper">
+
+	<!-- HEADER -->
+	<div class="floating-wrap">
+
+	</div>
+
+	<!-- ASIDE -->
+	<aside id="aside" class="aside">
+
+	</aside>
+
+	<!-- CONTENTS -->
+	<div id="wrap" class="wrap">
+		<div id="contents" class="contents">
+
+			<div class="roadmap-wrapper" th:each="level0Dto, i: ${level0List}" id="sub0" th:attrappend="id=${i.index+1}"   >
+				<h4 th:text="${level0Dto.menuName2}"></h4>
+
+				<div th:if="${level0Dto.menuId != 3}">
+					<div th:each="level1Dto : ${level1List}"
+						 th:if="${level1Dto.parentId == level0Dto.menuId}">
+						<h5 class="title" th:text="${level1Dto.menuName2}"></h5>
+						<div class="details" th:each="menu : ${menuList}" th:if="${menu.menuId == level1Dto.menuId}">
+							<strong th:text="${#strings.replace(menu.menuName3, '|', ' ')}"></strong>
+							<ul class="listbox blue" >
+								<li th:each="doc : ${documentList}" th:if="${doc.contentId == menu.contentId and doc.docType == '1'}">
+									<a th:href="${doc.downLink}" th:text="${doc.docName}" target="_blank" rel="noreferrer"></a>
+								</li>
+							</ul>
+							<ul class="listbox yellow">
+								<li th:each="doc : ${documentList}" th:if="${doc.contentId == menu.contentId and doc.docType == '2'}">
+									<a th:href="${doc.downLink}" th:text="${doc.docName}" target="_blank" rel="noreferrer"></a>
+								</li>
+							</ul>
+							<ul class="listbox red">
+								<li th:each="doc : ${documentList}" th:if="${doc.contentId == menu.contentId and doc.docType == '3'}">
+									<a th:href="${doc.downLink}" th:text="${doc.docName}" target="_blank" rel="noreferrer"></a>
+								</li>
+							</ul>
+
+						</div>
+					</div>
+				</div>
+
+				<!-- menuId == 3일 경우 별도 처리 -->
+				<div th:if="${level0Dto.menuId == 3}">
+					<div class="items" th:each="menu : ${menuList}" th:if="${menu.parentId == 3}">
+						<h5 class="title" th:text="${menu.menuName3}"></h5>
+						<div class="details">
+							<ul class="listbox blue">
+								<li th:each="doc : ${documentList}" th:if="${doc.contentId == menu.contentId and doc.docType == '1'}">
+									<a th:href="${doc.downLink}" th:text="${doc.docName}" target="_blank" rel="noreferrer"></a>
+								</li>
+							</ul>
+							<ul class="listbox yellow">
+								<li th:each="doc : ${documentList}" th:if="${doc.contentId == menu.contentId and doc.docType == '2'}">
+									<a th:href="${doc.downLink}" th:text="${doc.docName}" target="_blank" rel="noreferrer"></a>
+								</li>
+							</ul>
+							<ul class="listbox red">
+								<li th:each="doc : ${documentList}" th:if="${doc.contentId == menu.contentId and doc.docType == '3'}">
+									<a th:href="${doc.downLink}" th:text="${doc.docName}" target="_blank" rel="noreferrer"></a>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- CHATBOT -->
+	<a href="/mobile/chat" class="chatbot">
+		<span class="blind">AI챗봇</span>
+	</a>
+</div>
+<script th:inline="javascript">
+	$(document).ready(function(){
+		const menuType = [[${menuType}]];
+		const menuPath = 'roadmap';
+
+        const url = `/mobile/header?menuType=${encodeURIComponent(menuType)}&menuPath=${menuPath}`;
+		$('.aside').load(`/mobile/sideMenu?menuType=${encodeURIComponent(menuType)}`);
+        $('.floating-wrap').load(url);
+
+        document.querySelectorAll("ul").forEach(ul => {
+		  if (ul.querySelectorAll("li").length === 0) {
+			ul.style.display = "none";
+		  }
+		});
+    });
+</script>
+</body>
+</html>

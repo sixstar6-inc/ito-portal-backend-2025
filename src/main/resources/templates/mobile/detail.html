@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="viewport" content="user-scalable=no, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, width=device-width, viewport-fit=cover">
+	<title>DB Inc. DB ITO 지식 포탈</title>
+
+	<link rel="stylesheet" href="../../resources/css/mobileIto.css">
+
+	<script src="../../resources/js/jquery-3.7.1.min.js"></script>
+
+</head>
+<body>
+<!-- WRAPPER -->
+<div id="wrapper" class="wrapper">
+
+	<!-- HEADER -->
+	<div class="floating-wrap">
+
+	</div>
+
+	<!-- ASIDE -->
+	<aside id="aside" class="aside">
+
+	</aside>
+
+	<!-- CONTENTS -->
+	<div id="wrap" class="wrap">
+		<div id="contents" class="contents">
+			<!-- **
+                [COLOR 정의]
+                red:    산출물
+                yellow: 비고
+                blue:   지침서
+                green:  절차서
+            ** -->
+
+			<!-- 계획 -->
+			<div class="roadmap-wrapper"  th:each="level1Dto, i: ${menuList}"  id="sub0" th:attrappend="id=${i.index+1}" >
+
+				<h4 th:text=${#strings.replace(level1Dto.menuName3,'|','&nbsp')}></h4>
+
+				<ul class="flag blue">
+					<li th:each="documentDto, i: ${documentList}" th:if="${level1Dto.contentId == documentDto.contentId and documentDto.docType == '1'}">
+						<a
+								th:href="${documentDto.downLink}"
+								th:data-thumbnail="${documentDto.thumbnailUrl}"
+								th:text="${documentDto.docName}"
+								class="downLink">
+						</a>
+					</li>
+				</ul>
+				<ul class="flag green">
+					<li th:each="documentDto, i: ${documentList}" th:if="${level1Dto.contentId == documentDto.contentId and documentDto.docType == '2'}">
+						<a
+								th:href="${documentDto.downLink}"
+								th:data-thumbnail="${documentDto.thumbnailUrl}"
+								th:text="${documentDto.docName}"
+								class="downLink">
+						</a>
+					</li>
+				</ul>
+				<ul class="flag red">
+					<li th:each="documentDto, i: ${documentList}" th:if="${level1Dto.contentId == documentDto.contentId and documentDto.docType == '3'}">
+						<a target="_blank"
+								th:href="${documentDto.downLink}"
+								th:data-thumbnail="${documentDto.thumbnailUrl}"
+								th:text="${documentDto.docName}"
+								class="downLink">
+						</a>
+					</li>
+				</ul>
+				<ul class="flag yellow">
+					<li th:each="line : ${#strings.replace(level1Dto.etc,'|','&lt;br/&gt;').split('&lt;br/&gt;')}"
+						th:text="${line}"></li>
+				</ul>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- CHATBOT -->
+	<a href="/mobile/chat" class="chatbot">
+		<span class="blind">AI챗봇</span>
+	</a>
+
+</div>
+<script th:inline="javascript">
+	$(document).ready(function(){
+		const menuId = [[${menuId}]];
+		const menuType = [[${menuType}]];
+		const menuPath = 'detail';
+
+       const url = `/mobile/header?menuId=${menuId}&menuType=${encodeURIComponent(menuType)}&menuPath=${menuPath}`;
+		$('.aside').load(`/mobile/sideMenu?menuType=${encodeURIComponent(menuType)}`);
+        $('.floating-wrap').load(url);
+    });
+</script>
+</body>
+</html>
